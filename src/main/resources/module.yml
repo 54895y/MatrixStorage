@@ -1,0 +1,7 @@
+modules:
+  mailbox: true
+  warehouse: true
+  block-warehouse: true
+  matrixshop-bridge: true
+  integrations: true
+

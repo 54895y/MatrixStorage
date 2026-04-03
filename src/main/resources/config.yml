@@ -1,0 +1,16 @@
+debug: false
+
+language:
+  default: zh_CN
+  fallback: zh_CN
+
+warehouse:
+  default-size: 54
+  pending-size: 27
+
+mailbox:
+  default-size: 27
+
+block-warehouse:
+  overview-size: 54
+

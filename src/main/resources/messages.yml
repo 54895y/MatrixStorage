@@ -1,0 +1,37 @@
+prefix: '&8[&bMatrixStorage&8] &7'
+
+general:
+  reloaded: '&a配置与数据服务已重载。'
+  player-only: '&c该命令只能由玩家执行。'
+  no-permission: '&c你没有权限执行这个操作。'
+  unknown-player: '&c未找到目标玩家。'
+  invalid-number: '&c请输入有效数字。'
+
+mailbox:
+  opened: '&a已打开邮箱。'
+  sent: '&a邮件已发送给 &f{target}&a。'
+  empty-hand: '&c你主手没有可附带的物品。'
+  vault-missing: '&c当前服务器未安装 Vault 经济支持，无法附带金额。'
+  not-enough-money: '&c余额不足。'
+  claimed: '&a邮件已领取。'
+  archived: '&a邮件已归档。'
+  usage: '&e用法: /mailbox send <player> <message>'
+  usage-item: '&e用法: /mailbox senditem <player> [message]'
+  usage-money: '&e用法: /mailbox sendmoney <player> <amount> [message]'
+
+warehouse:
+  opened: '&a已打开个人仓库。'
+  pending-opened: '&a已打开待收区。'
+  saved: '&a仓库内容已保存。'
+  block-opened: '&a已打开仓库方块。'
+  block-created: '&a已创建仓库方块: &f{name}&a。'
+  block-removed: '&e仓库方块已移除。'
+  not-owner: '&c你不是这个仓库的拥有者，也不在信任列表中。'
+  trust-added: '&a已将 &f{target} &a加入信任列表。'
+  trust-removed: '&e已将 &f{target} &e移出信任列表。'
+  block-usage: '&e用法: /warehouse trust <block-id> <player>'
+  no-block: '&c当前没有可管理的仓库方块。'
+
+admin:
+  status-line: '&7{label}: &f{value}'
+

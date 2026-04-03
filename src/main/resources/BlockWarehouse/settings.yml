@@ -1,0 +1,41 @@
+definitions:
+  barrel_terminal:
+    source: minecraft
+    type: block
+    id: ENDER_CHEST
+    mode: terminal
+    display-name: '&bMatrix 仓库终端'
+    inventory-size: 54
+
+  barrel_storage:
+    source: minecraft
+    type: block
+    id: BARREL
+    mode: location
+    display-name: '&6木桶仓库'
+    inventory-size: 27
+
+  craftengine_storage:
+    source: craftengine
+    type: block
+    id: matrix:storage_crate
+    mode: location
+    display-name: '&6CraftEngine 仓库'
+    inventory-size: 27
+
+  itemsadder_storage_furniture:
+    source: itemsadder
+    type: furniture
+    id: matrix:storage_cabinet
+    mode: location
+    display-name: '&6ItemsAdder 仓库家具'
+    inventory-size: 27
+
+  nexo_storage_furniture:
+    source: nexo
+    type: furniture
+    id: matrix:storage_cabinet
+    mode: location
+    display-name: '&6Nexo 仓库家具'
+    inventory-size: 27
+

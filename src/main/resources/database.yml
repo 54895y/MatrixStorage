@@ -1,0 +1,25 @@
+type: sqlite
+
+sqlite:
+  file: data/matrixstorage.db
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  database: matrixstorage
+  username: root
+  password: ''
+  params: useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  username: ''
+  password: ''
+  database: 0
+  timeout: 2000
+  key: matrixstorage:state
+
+yaml:
+  file: data/storage.yml
+

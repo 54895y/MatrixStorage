@@ -1,0 +1,6 @@
+default-lore:
+  - '&7来自: &f{sender}'
+  - '&7来源: &f{source}'
+  - '&7时间: &f{time}'
+  - '&7文字: &f{text}'
+
