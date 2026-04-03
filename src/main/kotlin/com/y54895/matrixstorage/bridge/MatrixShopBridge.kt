@@ -90,8 +90,14 @@ object MatrixShopBridge {
         val item = getter(request, "getItem") as? org.bukkit.inventory.ItemStack
         val money = (getter(request, "getMoney") as? Number)?.toDouble() ?: 0.0
         val currencyKey = getter(request, "getCurrencyKey")?.toString() ?: "vault"
+        val metadata = getter(request, "getMetadata") as? Map<*, *>
+        val target = metadata?.get("delivery-target")?.toString()?.lowercase()
         if (item != null && item.type != org.bukkit.Material.AIR && item.amount > 0) {
-            WarehouseService.pushPendingItems(ownerId, ownerName, item.clone())
+            if (target == "mailbox") {
+                MailboxService.createSystemItemMessage(ownerId, ownerName, sourceModule, sourceId, item.clone(), "来自 $sourceModule 的物品投递: $reason")
+            } else {
+                WarehouseService.pushPendingItems(ownerId, ownerName, item.clone())
+            }
         }
         if (money > 0.0) {
             MailboxService.createSystemMoneyMessage(ownerId, ownerName, sourceModule, sourceId, money, currencyKey, "来自 $sourceModule 的仓库投递: $reason")

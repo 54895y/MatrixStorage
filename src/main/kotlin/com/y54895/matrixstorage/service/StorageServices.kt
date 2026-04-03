@@ -494,6 +494,31 @@ object MailboxService {
         )
     }
 
+    fun createSystemItemMessage(ownerId: UUID, ownerName: String, sourceModule: String, sourceId: String, item: ItemStack, text: String) {
+        if (item.type == Material.AIR || item.amount <= 0) {
+            return
+        }
+        if (!SlotUnlockService.canReceivePlayerMail(ownerId, ownerName)) {
+            WarehouseService.pushPendingItems(ownerId, ownerName, item.clone())
+            return
+        }
+        StorageStateService.addMailboxMessage(
+            MailboxMessage(
+                id = UUID.randomUUID().toString(),
+                ownerId = ownerId,
+                ownerName = ownerName,
+                senderId = null,
+                senderName = "System",
+                sourceModule = sourceModule,
+                sourceId = sourceId,
+                text = text,
+                attachedItem = item.clone(),
+                money = 0.0,
+                currencyKey = "vault"
+            )
+        )
+    }
+
     fun claim(player: Player, messageId: String): Boolean {
         val message = StorageStateService.mailboxMessage(messageId) ?: return false
         if (message.ownerId != player.uniqueId || message.claimed) {
