@@ -13,6 +13,7 @@ mailbox:
   empty-hand: '&c你主手没有可附带的物品。'
   vault-missing: '&c当前服务器未安装 Vault 经济支持，无法附带金额。'
   not-enough-money: '&c余额不足。'
+  full: '&c目标邮箱已达到当前可用格数上限。'
   claimed: '&a邮件已领取。'
   archived: '&a邮件已归档。'
   usage: '&e用法: /mailbox send <player> <message>'
@@ -35,3 +36,8 @@ warehouse:
 admin:
   status-line: '&7{label}: &f{value}'
 
+unlock:
+  success: '&a已解锁 {target} 容量到 &f{slots} &a格。'
+  conditions-failed: '&c你当前不满足该解锁档位的条件。'
+  price-failed: '&c当前无法完成该解锁的价格扣除。'
+  maxed: '&e该功能已经解锁到最大容量。'

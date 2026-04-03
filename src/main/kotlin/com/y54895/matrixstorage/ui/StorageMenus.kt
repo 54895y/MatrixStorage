@@ -1,10 +1,14 @@
 package com.y54895.matrixstorage.ui
 
+import com.y54895.matrixlib.api.economy.MatrixEconomy
 import com.y54895.matrixlib.api.text.MatrixText
 import com.y54895.matrixstorage.MatrixStorageMessages
 import com.y54895.matrixstorage.model.BlockWarehouseRecord
+import com.y54895.matrixstorage.model.UnlockTarget
 import com.y54895.matrixstorage.service.BlockWarehouseService
 import com.y54895.matrixstorage.service.MailboxService
+import com.y54895.matrixstorage.service.SlotUnlockConfig
+import com.y54895.matrixstorage.service.SlotUnlockService
 import com.y54895.matrixstorage.service.StorageConfig
 import com.y54895.matrixstorage.service.StorageStateService
 import com.y54895.matrixstorage.service.WarehouseService
@@ -50,10 +54,23 @@ object StorageMenus {
         val owner = if (ownerId == player.uniqueId) player.name else ownerName
         val holder = createHolder(player, StorageConfig.overviewSize, "&8仓库总览 - $owner")
         val inventory = holder.backingInventory
-        inventory.setItem(10, icon(Material.CHEST, "&6个人仓库", listOf("&7点击打开个人仓库")))
+        val profile = WarehouseService.profile(ownerId, ownerName)
+        inventory.setItem(10, icon(Material.CHEST, "&6个人仓库", listOf(
+            "&7当前解锁: &f${SlotUnlockService.currentUnlocked(profile, UnlockTarget.WAREHOUSE)} 格",
+            "&7点击打开个人仓库"
+        )))
         inventory.setItem(12, icon(Material.HOPPER, "&e待收区", listOf("&7点击查看系统投递与溢出物品")))
-        inventory.setItem(14, icon(Material.BOOK_AND_QUILL, "&b邮箱", listOf("&7点击查看收件箱")))
+        inventory.setItem(14, icon(Material.BOOK_AND_QUILL, "&b邮箱", listOf(
+            "&7当前解锁: &f${SlotUnlockService.currentUnlocked(profile, UnlockTarget.MAILBOX)} 格",
+            "&7点击查看收件箱"
+        )))
         inventory.setItem(16, icon(Material.COMPASS, "&a刷新", listOf("&7重新加载当前总览页")))
+        if (ownerId == player.uniqueId) {
+            inventory.setItem(18, icon(Material.TRIPWIRE_HOOK, "&e仓库扩容", SlotUnlockService.describeNextRule(profile, UnlockTarget.WAREHOUSE)))
+            inventory.setItem(20, icon(Material.PAPER, "&e邮箱扩容", SlotUnlockService.describeNextRule(profile, UnlockTarget.MAILBOX)))
+            holder.clickHandlers[18] = Consumer { openUnlockMenu(player, UnlockTarget.WAREHOUSE) }
+            holder.clickHandlers[20] = Consumer { openUnlockMenu(player, UnlockTarget.MAILBOX) }
+        }
 
         holder.clickHandlers[10] = Consumer {
             openWarehouseInventory(player, ownerId, ownerName, pending = false)
@@ -107,11 +124,14 @@ object StorageMenus {
     }
 
     fun openMailbox(player: Player, ownerId: UUID = player.uniqueId, ownerName: String = player.name, page: Int = 0) {
-        val holder = createHolder(player, 54, "&8邮箱 - $ownerName")
+        val profile = WarehouseService.profile(ownerId, ownerName)
+        val unlockedSlots = SlotUnlockService.currentUnlocked(profile, UnlockTarget.MAILBOX).coerceAtLeast(9)
+        val inventorySize = (unlockedSlots + 9).coerceAtMost(54)
+        val holder = createHolder(player, inventorySize, "&8邮箱 - $ownerName")
         val inventory = holder.backingInventory
-        val blockSlots = (0 until 45).toList()
+        val pageSize = (inventory.size - 9).coerceAtLeast(9)
+        val blockSlots = (0 until pageSize).toList()
         val messages = StorageStateService.mailbox(ownerId)
-        val pageSize = blockSlots.size
         val fromIndex = (page * pageSize).coerceAtMost(messages.size)
         val toIndex = (fromIndex + pageSize).coerceAtMost(messages.size)
         messages.subList(fromIndex, toIndex).forEachIndexed { index, message ->
@@ -145,16 +165,24 @@ object StorageMenus {
             }
         }
 
-        inventory.setItem(49, icon(Material.BARRIER, "&c返回总览", listOf("&7回到仓库总览")))
-        holder.clickHandlers[49] = Consumer { openOverview(player, ownerId, ownerName) }
+        val backSlot = inventory.size - 5
+        inventory.setItem(backSlot, icon(Material.BARRIER, "&c返回总览", listOf("&7回到仓库总览")))
+        holder.clickHandlers[backSlot] = Consumer { openOverview(player, ownerId, ownerName) }
+        if (ownerId == player.uniqueId) {
+            val unlockSlot = inventory.size - 7
+            inventory.setItem(unlockSlot, icon(Material.PAPER, "&e邮箱扩容", SlotUnlockService.describeNextRule(profile, UnlockTarget.MAILBOX)))
+            holder.clickHandlers[unlockSlot] = Consumer { openUnlockMenu(player, UnlockTarget.MAILBOX) }
+        }
 
         if (page > 0) {
-            inventory.setItem(45, icon(Material.ARROW, "&e上一页", listOf("&7查看上一页邮件")))
-            holder.clickHandlers[45] = Consumer { openMailbox(player, ownerId, ownerName, page - 1) }
+            val prevSlot = inventory.size - 9
+            inventory.setItem(prevSlot, icon(Material.ARROW, "&e上一页", listOf("&7查看上一页邮件")))
+            holder.clickHandlers[prevSlot] = Consumer { openMailbox(player, ownerId, ownerName, page - 1) }
         }
         if (toIndex < messages.size) {
-            inventory.setItem(53, icon(Material.ARROW, "&e下一页", listOf("&7查看下一页邮件")))
-            holder.clickHandlers[53] = Consumer { openMailbox(player, ownerId, ownerName, page + 1) }
+            val nextSlot = inventory.size - 1
+            inventory.setItem(nextSlot, icon(Material.ARROW, "&e下一页", listOf("&7查看下一页邮件")))
+            holder.clickHandlers[nextSlot] = Consumer { openMailbox(player, ownerId, ownerName, page + 1) }
         }
 
         player.openInventory(inventory)
@@ -162,16 +190,19 @@ object StorageMenus {
 
     fun openWarehouseInventory(player: Player, ownerId: UUID, ownerName: String, pending: Boolean) {
         val profile = WarehouseService.profile(ownerId, ownerName)
-        val size = if (pending) profile.pendingContents.size else profile.warehouseContents.size
+        val size = if (pending) profile.pendingContents.size else SlotUnlockService.currentUnlocked(profile, UnlockTarget.WAREHOUSE)
         val title = if (pending) "&8待收区 - $ownerName" else "&8个人仓库 - $ownerName"
         val holder = createHolder(player, size, title)
         val inventory = holder.backingInventory
         inventory.contents = if (pending) profile.pendingContents.copyOf(size) else profile.warehouseContents.copyOf(size)
         holder.closeHandler = {
-            val updated = inventory.contents.copyOf(size)
             if (pending) {
-                profile.pendingContents = updated
+                profile.pendingContents = inventory.contents.copyOf(profile.pendingContents.size)
             } else {
+                val updated = profile.warehouseContents.copyOf()
+                repeat(size.coerceAtMost(updated.size)) { index ->
+                    updated[index] = inventory.contents[index]
+                }
                 profile.warehouseContents = updated
             }
             StorageStateService.saveProfile(profile)
@@ -234,6 +265,37 @@ object StorageMenus {
         player.openInventory(inventory)
     }
 
+    fun openUnlockMenu(player: Player, target: UnlockTarget) {
+        val profile = WarehouseService.profile(player.uniqueId, player.name)
+        val currentSlots = SlotUnlockService.currentUnlocked(profile, target)
+        val nextRule = SlotUnlockConfig.nextRule(target, currentSlots)
+        val title = if (target == UnlockTarget.WAREHOUSE) "&8仓库扩容" else "&8邮箱扩容"
+        val holder = createHolder(player, 27, title)
+        val inventory = holder.backingInventory
+        inventory.setItem(11, icon(Material.CHEST, "&b当前容量", listOf("&7已解锁: &f$currentSlots 格")))
+        if (nextRule == null) {
+            inventory.setItem(15, icon(Material.EMERALD_BLOCK, "&a已达最大容量", listOf("&7当前没有可继续解锁的档位")))
+        } else {
+            inventory.setItem(15, icon(Material.TRIPWIRE_HOOK, "&e下一档 ${nextRule.slots} 格", buildList {
+                addAll(SlotUnlockService.describeNextRule(profile, target))
+                add("&a点击立即解锁")
+            }))
+            holder.clickHandlers[15] = Consumer {
+                val attempt = SlotUnlockService.tryUnlock(player, target)
+                when (attempt.reason) {
+                    "success" -> MatrixStorageMessages.send(player, "unlock.success", mapOf("slots" to attempt.unlockedSlots.toString(), "target" to targetLabel(target)))
+                    "conditions" -> MatrixStorageMessages.send(player, "unlock.conditions-failed")
+                    "price" -> MatrixStorageMessages.send(player, "unlock.price-failed")
+                    "maxed" -> MatrixStorageMessages.send(player, "unlock.maxed")
+                }
+                openUnlockMenu(player, target)
+            }
+        }
+        inventory.setItem(22, icon(Material.BARRIER, "&c返回总览", listOf("&7回到仓库总览")))
+        holder.clickHandlers[22] = Consumer { openOverview(player) }
+        player.openInventory(inventory)
+    }
+
     private fun buildTrustLore(record: BlockWarehouseRecord): List<String> {
         val players = record.trust.mapNotNull(Bukkit::getOfflinePlayer).map(OfflinePlayer::getName)
         return buildList {
@@ -251,6 +313,10 @@ object StorageMenus {
 
     private fun toggleText(value: Boolean): String {
         return if (value) "&a开启" else "&c关闭"
+    }
+
+    private fun targetLabel(target: UnlockTarget): String {
+        return if (target == UnlockTarget.WAREHOUSE) "仓库" else "邮箱"
     }
 
     private fun createHolder(player: Player, size: Int, title: String): StorageMenuHolder {

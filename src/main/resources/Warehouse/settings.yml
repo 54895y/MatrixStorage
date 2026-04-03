@@ -1,3 +1,32 @@
 overview:
   title: '&8MatrixStorage 总览'
   warehouses-per-page: 28
+
+unlock:
+  base-slots: 27
+  rules:
+    warehouse_36:
+      Slots: 36
+      Conditions:
+        - "perm 'matrixstorage.warehouse.unlock.36'"
+      Prices:
+        - Currency: vault
+          Amount: 1000
+    warehouse_45:
+      Slots: 45
+      Conditions:
+        - "perm 'matrixstorage.warehouse.unlock.45'"
+      Prices:
+        - Currency: vault
+          Amount: 2500
+        - Currency: playerpoints
+          Amount: 25
+    warehouse_54:
+      Slots: 54
+      Conditions:
+        - "perm 'matrixstorage.warehouse.unlock.54'"
+      Prices:
+        - Currency: vault
+          Amount: 5000
+        - Currency: playerpoints
+          Amount: 40

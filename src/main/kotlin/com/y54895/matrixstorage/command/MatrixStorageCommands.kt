@@ -1,9 +1,13 @@
 package com.y54895.matrixstorage.command
 
+import com.y54895.matrixlib.api.economy.MatrixEconomy
 import com.y54895.matrixstorage.MatrixStorageMessages
 import com.y54895.matrixstorage.MatrixStoragePlatform
+import com.y54895.matrixstorage.model.UnlockTarget
 import com.y54895.matrixstorage.service.BlockWarehouseService
 import com.y54895.matrixstorage.service.MailboxService
+import com.y54895.matrixstorage.service.SlotUnlockConfig
+import com.y54895.matrixstorage.service.SlotUnlockService
 import com.y54895.matrixstorage.service.StorageConfig
 import com.y54895.matrixstorage.service.StoragePersistenceService
 import com.y54895.matrixstorage.service.StorageStateService
@@ -44,6 +48,7 @@ object MatrixStorageCommands {
     private fun handleMain(sender: CommandSender, args: Array<out String>): Boolean {
         if (args.isNotEmpty() && args[0].equals("reload", true) && sender.hasPermission("matrixstorage.admin")) {
             StorageConfig.reload()
+            SlotUnlockConfig.reload()
             StoragePersistenceService.reload()
             MatrixStorageMessages.send(sender, "general.reloaded")
             return true
@@ -68,6 +73,7 @@ object MatrixStorageCommands {
         when (args[0].lowercase(Locale.ROOT)) {
             "reload" -> {
                 StorageConfig.reload()
+                SlotUnlockConfig.reload()
                 StoragePersistenceService.reload()
                 MatrixStorageMessages.send(sender, "general.reloaded")
             }
@@ -137,7 +143,10 @@ object MatrixStorageCommands {
                     MatrixStorageMessages.send(player, "general.unknown-player")
                     return true
                 }
-                MailboxService.sendText(player, target, text)
+                if (!MailboxService.sendText(player, target, text)) {
+                    MatrixStorageMessages.send(player, "mailbox.full")
+                    return true
+                }
                 MatrixStorageMessages.send(player, "mailbox.sent", mapOf("target" to target.name))
             }
             "senditem" -> {
@@ -148,7 +157,7 @@ object MatrixStorageCommands {
                     return true
                 }
                 if (!MailboxService.sendItem(player, target, text)) {
-                    MatrixStorageMessages.send(player, "mailbox.empty-hand")
+                    MatrixStorageMessages.send(player, if (player.inventory.itemInMainHand.type == org.bukkit.Material.AIR) "mailbox.empty-hand" else "mailbox.full")
                     return true
                 }
                 MatrixStorageMessages.send(player, "mailbox.sent", mapOf("target" to target.name))
@@ -165,12 +174,28 @@ object MatrixStorageCommands {
                     MatrixStorageMessages.send(player, "general.invalid-number")
                     return true
                 }
+                if (!SlotUnlockService.canReceivePlayerMail(target.uniqueId, target.name)) {
+                    MatrixStorageMessages.send(player, "mailbox.full")
+                    return true
+                }
+                if (!MatrixEconomy.isAvailable("vault")) {
+                    MatrixStorageMessages.send(player, "mailbox.vault-missing")
+                    return true
+                }
+                if (!MatrixEconomy.has(player, "vault", amount)) {
+                    val shortage = MatrixEconomy.shortage(player, "vault", amount, mapOf("target" to target.name))
+                    if (!shortage.denyHandled) {
+                        MatrixStorageMessages.send(player, "mailbox.not-enough-money")
+                    }
+                    return true
+                }
                 if (!MailboxService.sendMoney(player, target, amount, text)) {
                     MatrixStorageMessages.send(player, "mailbox.vault-missing")
                     return true
                 }
                 MatrixStorageMessages.send(player, "mailbox.sent", mapOf("target" to target.name))
             }
+            "unlock" -> StorageMenus.openUnlockMenu(player, UnlockTarget.MAILBOX)
             else -> StorageMenus.openMailbox(player)
         }
         return true
@@ -188,6 +213,7 @@ object MatrixStorageCommands {
         when (args[0].lowercase(Locale.ROOT)) {
             "personal" -> StorageMenus.openWarehouseInventory(player, player.uniqueId, player.name, pending = false)
             "pending" -> StorageMenus.openWarehouseInventory(player, player.uniqueId, player.name, pending = true)
+            "unlock" -> StorageMenus.openUnlockMenu(player, UnlockTarget.WAREHOUSE)
             "open" -> {
                 val record = BlockWarehouseService.block(args.getOrNull(1).orEmpty())
                 if (record == null) {
@@ -273,6 +299,7 @@ internal object BukkitCommandRegistrar {
 
     fun register(command: Command) {
         commandMap()?.register(command.name.lowercase(), command)
+        syncCommands()
     }
 
     private fun commandMap(): CommandMap? {
@@ -294,6 +321,15 @@ internal object BukkitCommandRegistrar {
             }
         }
         throw NoSuchFieldException("commandMap")
+    }
+
+    private fun syncCommands() {
+        runCatching {
+            val method = Bukkit.getServer().javaClass.methods.firstOrNull {
+                it.name == "syncCommands" && it.parameterCount == 0
+            } ?: return
+            method.invoke(Bukkit.getServer())
+        }
     }
 }
 
@@ -320,4 +356,3 @@ internal class MatrixRoutingCommand(
         return tabHandler(sender, alias, args).toMutableList()
     }
 }
-

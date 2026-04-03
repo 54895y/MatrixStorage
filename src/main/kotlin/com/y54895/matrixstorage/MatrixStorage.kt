@@ -7,6 +7,7 @@ import com.y54895.matrixstorage.command.MatrixStorageCommands
 import com.y54895.matrixstorage.integration.ExternalPlacementSupport
 import com.y54895.matrixstorage.service.BlockWarehouseService
 import com.y54895.matrixstorage.service.MailboxService
+import com.y54895.matrixstorage.service.SlotUnlockConfig
 import com.y54895.matrixstorage.service.StorageConfig
 import com.y54895.matrixstorage.service.StoragePersistenceService
 import com.y54895.matrixstorage.service.StorageStateService
@@ -31,6 +32,7 @@ object MatrixStorage : Plugin() {
     override fun onEnable() {
         try {
             StorageConfig.reload()
+            SlotUnlockConfig.reload()
             StoragePersistenceService.reload()
             StorageStateService.pruneInvalidBlockWarehouses()
             BlockWarehouseService.reload()
@@ -69,4 +71,3 @@ object MatrixStorage : Plugin() {
         )
     }
 }
-

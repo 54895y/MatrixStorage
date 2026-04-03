@@ -4,3 +4,22 @@ default-lore:
   - '&7时间: &f{time}'
   - '&7文字: &f{text}'
 
+unlock:
+  base-slots: 9
+  rules:
+    inbox_18:
+      Slots: 18
+      Conditions:
+        - "perm 'matrixstorage.mailbox.unlock.18'"
+      Prices:
+        - Currency: vault
+          Amount: 500
+    inbox_27:
+      Slots: 27
+      Conditions:
+        - "perm 'matrixstorage.mailbox.unlock.27'"
+      Prices:
+        - Currency: vault
+          Amount: 1200
+        - Currency: playerpoints
+          Amount: 15

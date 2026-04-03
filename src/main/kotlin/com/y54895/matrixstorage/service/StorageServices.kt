@@ -1,5 +1,7 @@
 package com.y54895.matrixstorage.service
 
+import com.y54895.matrixlib.api.economy.MatrixCurrencyPrice
+import com.y54895.matrixlib.api.economy.MatrixEconomy
 import com.y54895.matrixstorage.MatrixStorageMessages
 import com.y54895.matrixstorage.MatrixStoragePlatform
 import com.y54895.matrixstorage.model.BlockWarehouseRecord
@@ -59,8 +61,10 @@ object StorageConfig {
             "messages.yml",
             "BlockWarehouse/settings.yml",
             "Mailbox/settings.yml",
-            "Warehouse/settings.yml"
+            "Warehouse/settings.yml",
+            "Economy/currency.yml"
         ).forEach(MatrixStoragePlatform::saveResourceIfAbsent)
+        MatrixEconomy.reload()
         MatrixStorageMessages.reload()
 
         val config = YamlConfiguration.loadConfiguration(MatrixStoragePlatform.dataFile("config.yml"))
@@ -163,7 +167,9 @@ object StorageStateService {
                 ownerId = ownerId,
                 ownerName = raw.ownerName,
                 warehouseContents = InventoryCodec.decodeArray(raw.warehouseContents, StorageConfig.warehouseSize),
-                pendingContents = InventoryCodec.decodeArray(raw.pendingContents, StorageConfig.pendingSize)
+                pendingContents = InventoryCodec.decodeArray(raw.pendingContents, StorageConfig.pendingSize),
+                unlockedWarehouseSlots = raw.unlockedWarehouseSlots.takeIf { it > 0 } ?: SlotUnlockConfig.warehouseBaseSlots,
+                unlockedMailboxSlots = raw.unlockedMailboxSlots.takeIf { it > 0 } ?: SlotUnlockConfig.mailboxBaseSlots
             )
         }
 
@@ -227,7 +233,9 @@ object StorageStateService {
                     ownerId = profile.ownerId.toString(),
                     ownerName = profile.ownerName,
                     warehouseContents = InventoryCodec.encodeArray(profile.warehouseContents),
-                    pendingContents = InventoryCodec.encodeArray(profile.pendingContents)
+                    pendingContents = InventoryCodec.encodeArray(profile.pendingContents),
+                    unlockedWarehouseSlots = profile.unlockedWarehouseSlots,
+                    unlockedMailboxSlots = profile.unlockedMailboxSlots
                 )
             },
             blockWarehouses = blockWarehouses.values.sortedBy { it.id }.map { record ->
@@ -288,9 +296,19 @@ object StorageStateService {
                 ownerId = ownerId,
                 ownerName = ownerName,
                 warehouseContents = arrayOfNulls(StorageConfig.warehouseSize),
-                pendingContents = arrayOfNulls(StorageConfig.pendingSize)
+                pendingContents = arrayOfNulls(StorageConfig.pendingSize),
+                unlockedWarehouseSlots = SlotUnlockConfig.warehouseBaseSlots,
+                unlockedMailboxSlots = SlotUnlockConfig.mailboxBaseSlots
             )
-        }.also { it.ownerName = ownerName }
+        }.also {
+            it.ownerName = ownerName
+            if (it.unlockedWarehouseSlots <= 0) {
+                it.unlockedWarehouseSlots = SlotUnlockConfig.warehouseBaseSlots
+            }
+            if (it.unlockedMailboxSlots <= 0) {
+                it.unlockedMailboxSlots = SlotUnlockConfig.mailboxBaseSlots
+            }
+        }
     }
 
     fun saveProfile(profile: PlayerWarehouseProfile) {
@@ -372,71 +390,14 @@ object StoragePersistenceService {
     }
 }
 
-object VaultEconomyBridge {
-
-    private fun economy(): Any? {
-        val economyClass = runCatching {
-            Class.forName("net.milkbowl.vault.economy.Economy")
-        }.getOrNull() ?: return null
-        return Bukkit.getServicesManager().getRegistration(economyClass)?.provider
-    }
-
-    private fun invokeEconomy(target: Any?, method: String, vararg args: Any): Any? {
-        if (target == null) {
-            return null
-        }
-        return runCatching {
-            val parameterTypes = args.map {
-                when (it) {
-                    is Player -> Class.forName("org.bukkit.OfflinePlayer")
-                    is Double -> java.lang.Double.TYPE
-                    else -> it.javaClass
-                }
-            }.toTypedArray()
-            target.javaClass.getMethod(method, *parameterTypes).invoke(target, *args)
-        }.recoverCatching {
-            val parameterTypes = args.map {
-                when (it) {
-                    is Player -> Player::class.java
-                    is Double -> java.lang.Double.TYPE
-                    else -> it.javaClass
-                }
-            }.toTypedArray()
-            target.javaClass.getMethod(method, *parameterTypes).invoke(target, *args)
-        }.getOrNull()
-    }
-
-    private fun transactionSuccess(result: Any?): Boolean {
-        return runCatching {
-            result?.javaClass?.getMethod("transactionSuccess")?.invoke(result) as? Boolean
-        }.getOrDefault(false) ?: false
-    }
-
-    fun isAvailable(): Boolean = economy() != null
-
-    fun withdraw(player: Player, amount: Double): Boolean {
-        val economy = economy() ?: return false
-        val result = invokeEconomy(economy, "withdrawPlayer", player, amount)
-        return transactionSuccess(result)
-    }
-
-    fun deposit(player: Player, amount: Double): Boolean {
-        val economy = economy() ?: return false
-        val result = invokeEconomy(economy, "depositPlayer", player, amount)
-        return transactionSuccess(result)
-    }
-
-    fun has(player: Player, amount: Double): Boolean {
-        val economy = economy() ?: return false
-        return invokeEconomy(economy, "has", player, amount) as? Boolean ?: false
-    }
-}
-
 object MailboxService {
 
     fun reload() = Unit
 
-    fun sendText(sender: Player, target: Player, text: String) {
+    fun sendText(sender: Player, target: Player, text: String): Boolean {
+        if (!SlotUnlockService.canReceivePlayerMail(target.uniqueId, target.name)) {
+            return false
+        }
         StorageStateService.addMailboxMessage(
             MailboxMessage(
                 id = UUID.randomUUID().toString(),
@@ -452,9 +413,13 @@ object MailboxService {
                 currencyKey = "vault"
             )
         )
+        return true
     }
 
     fun sendItem(sender: Player, target: Player, text: String) : Boolean {
+        if (!SlotUnlockService.canReceivePlayerMail(target.uniqueId, target.name)) {
+            return false
+        }
         val item = sender.inventory.itemInMainHand ?: return false
         if (item.type == Material.AIR || item.amount <= 0) {
             return false
@@ -480,13 +445,14 @@ object MailboxService {
     }
 
     fun sendMoney(sender: Player, target: Player, amount: Double, text: String): Boolean {
-        if (!VaultEconomyBridge.isAvailable()) {
+        if (!SlotUnlockService.canReceivePlayerMail(target.uniqueId, target.name)) {
             return false
         }
-        if (!VaultEconomyBridge.has(sender, amount)) {
+        if (!MatrixEconomy.isAvailable("vault")) {
             return false
         }
-        if (!VaultEconomyBridge.withdraw(sender, amount)) {
+        val charge = MatrixEconomy.charge(sender, listOf(MatrixCurrencyPrice("vault", amount)), mapOf("target" to target.name))
+        if (!charge.success) {
             return false
         }
         StorageStateService.addMailboxMessage(
@@ -534,7 +500,7 @@ object MailboxService {
             return false
         }
         if (message.money > 0.0) {
-            if (!VaultEconomyBridge.deposit(player, message.money)) {
+            if (!MatrixEconomy.deposit(player, message.currencyKey, message.money, mapOf("source" to message.sourceModule))) {
                 return false
             }
             message.money = 0.0

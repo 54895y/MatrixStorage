@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.Base64
 import java.util.UUID
+import com.y54895.matrixlib.api.economy.MatrixCurrencyPrice
 
 enum class PlacementSource {
     MINECRAFT,
@@ -80,7 +81,22 @@ data class PlayerWarehouseProfile(
     val ownerId: UUID,
     var ownerName: String,
     var warehouseContents: Array<ItemStack?>,
-    var pendingContents: Array<ItemStack?>
+    var pendingContents: Array<ItemStack?>,
+    var unlockedWarehouseSlots: Int = 0,
+    var unlockedMailboxSlots: Int = 0
+)
+
+enum class UnlockTarget {
+    WAREHOUSE,
+    MAILBOX
+}
+
+data class SlotUnlockRule(
+    val id: String,
+    val target: UnlockTarget,
+    val slots: Int,
+    val conditions: List<String> = emptyList(),
+    val prices: List<MatrixCurrencyPrice> = emptyList()
 )
 
 data class BlockWarehouseRecord(
@@ -153,7 +169,9 @@ data class SnapshotWarehouseProfile(
     val ownerId: String,
     val ownerName: String,
     val warehouseContents: String,
-    val pendingContents: String
+    val pendingContents: String,
+    val unlockedWarehouseSlots: Int = 0,
+    val unlockedMailboxSlots: Int = 0
 )
 
 data class SnapshotBlockWarehouse(
@@ -179,7 +197,7 @@ data class SnapshotBlockWarehouse(
 )
 
 data class StorageSnapshot(
-    val version: Int = 1,
+    val version: Int = 2,
     val mailbox: List<SnapshotMailboxMessage> = emptyList(),
     val warehouseProfiles: List<SnapshotWarehouseProfile> = emptyList(),
     val blockWarehouses: List<SnapshotBlockWarehouse> = emptyList()
@@ -234,4 +252,3 @@ object InventoryCodec {
         }
     }
 }
-
