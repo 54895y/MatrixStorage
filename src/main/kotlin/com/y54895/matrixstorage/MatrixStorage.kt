@@ -40,7 +40,6 @@ object MatrixStorage : Plugin() {
             WarehouseService.reload()
             ExternalPlacementSupport.reload()
             MatrixShopBridge.reload()
-            MatrixStorageCommands.register()
 
             MatrixConsoleVisuals.renderReady(
                 branding = MatrixStoragePlatform.branding,
@@ -59,6 +58,10 @@ object MatrixStorage : Plugin() {
             )
             throw throwable
         }
+    }
+
+    override fun onActive() {
+        MatrixStorageCommands.register()
     }
 
     override fun onDisable() {

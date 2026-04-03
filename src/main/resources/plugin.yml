@@ -1,0 +1,26 @@
+name: MatrixStorage
+main: com.y54895.matrixstorage.taboolib.platform.BukkitPlugin
+version: 1.0.0
+authors:
+  - '54895y'
+depend:
+  - 'MatrixLib'
+api-version: 1.12
+folia-supported: true
+
+commands:
+  matrixstorage:
+    description: MatrixStorage main command
+    usage: /matrixstorage
+    aliases: [mstorage]
+  matrixstorageadmin:
+    description: MatrixStorage admin command
+    usage: /matrixstorageadmin
+    permission: matrixstorage.admin
+    aliases: [msa2]
+  mailbox:
+    description: MatrixStorage mailbox command
+    usage: /mailbox
+  warehouse:
+    description: MatrixStorage warehouse command
+    usage: /warehouse
