@@ -18,6 +18,8 @@ object MatrixShopBridge {
 
     private var registered = false
 
+    fun isReady(): Boolean = registered
+
     fun reload() {
         registered = false
         registerIfPresent()

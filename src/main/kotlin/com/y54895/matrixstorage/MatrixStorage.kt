@@ -5,6 +5,7 @@ import com.y54895.matrixlib.api.console.MatrixConsoleVisuals
 import com.y54895.matrixstorage.bridge.MatrixShopBridge
 import com.y54895.matrixstorage.command.MatrixStorageCommands
 import com.y54895.matrixstorage.integration.ExternalPlacementSupport
+import com.y54895.matrixstorage.metrics.BStatsMetrics
 import com.y54895.matrixstorage.service.BlockWarehouseService
 import com.y54895.matrixstorage.service.MailboxService
 import com.y54895.matrixstorage.service.SlotUnlockConfig
@@ -14,6 +15,7 @@ import com.y54895.matrixstorage.service.StorageStateService
 import com.y54895.matrixstorage.service.WarehouseService
 import taboolib.common.platform.Plugin
 import taboolib.common.platform.function.pluginVersion
+import taboolib.common.platform.function.warning
 
 object MatrixStorage : Plugin() {
 
@@ -40,6 +42,10 @@ object MatrixStorage : Plugin() {
             WarehouseService.reload()
             ExternalPlacementSupport.reload()
             MatrixShopBridge.reload()
+            runCatching { BStatsMetrics.initialize() }
+                .onFailure {
+                    warning("Failed to initialize bStats metrics: ${it.message ?: it.javaClass.simpleName}")
+                }
 
             MatrixConsoleVisuals.renderReady(
                 branding = MatrixStoragePlatform.branding,

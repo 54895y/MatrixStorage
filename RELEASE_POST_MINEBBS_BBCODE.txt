@@ -1,0 +1,157 @@
+[center][size=7][b]MatrixStorage[/b][/size][/center]
+[center][size=4][color=#3D8BFF]Matrix 系列统一仓储插件 / 储存库插件[/color][/size][/center]
+[center][color=#999999]邮箱 / 仓库 / 待收区 / 实体仓库 / MatrixShop 外部投递[/color][/center]
+[center][color=#999999]当前发布版本：1.0.1[/color][/center]
+
+[hr]
+
+[table]
+[tr]
+[td][b]插件定位[/b][/td]
+[td]Matrix 系列统一仓储与储存库插件[/td]
+[/tr]
+[tr]
+[td][b]必需前置[/b][/td]
+[td]MatrixLib[/td]
+[/tr]
+[tr]
+[td][b]可选集成[/b][/td]
+[td]MatrixShop / Vault / CraftEngine / ItemsAdder / Nexo[/td]
+[/tr]
+[tr]
+[td][b]后端支持[/b][/td]
+[td]sqlite / mysql / redis / yaml[/td]
+[/tr]
+[/table]
+
+[quote]
+MatrixStorage 围绕玩家邮箱、个人仓库、待收区、位置型实体仓库和外部仓库投递工作，当前已接入原版方块仓库，以及 CraftEngine、ItemsAdder、Nexo 的自定义方块与家具仓库，同时支持与 MatrixShop 对接。
+[/quote]
+
+[size=5][b][color=#3D8BFF]一、插件大概功能[/color][/b][/size]
+
+[list]
+[*][b]邮箱系统[/b]
+支持玩家互寄与系统邮件，当前附件支持文本、主手物品和 Vault 金额
+[*][b]个人仓库与待收区[/b]
+支持总览中心统一打开个人仓库、待收区和邮箱入口
+[*][b]容量扩容[/b]
+仓库与邮箱支持格子解锁，且每条规则支持多条件、多价格、多货币同时扣费
+[*][b]实体仓库[/b]
+支持 location 型坐标仓库记录与设置页管理
+[*][b]原版与自定义方块接入[/b]
+支持原版方块、CraftEngine、ItemsAdder、Nexo 的自定义方块与家具仓库
+[*][b]MatrixShop 桥接[/b]
+支持 MatrixShop 外部仓库投递，可直接写入待收区或打开目标仓库
+[*][b]多后端存储[/b]
+支持 sqlite / mysql / redis / yaml 四后端
+[/list]
+
+[size=5][b][color=#3D8BFF]二、Wiki 与相关地址[/color][/b][/size]
+
+[list]
+[*][b]插件文档[/b]
+[url]https://54895y.github.io/docs/matrixstorage[/url]
+[*][b]项目仓库[/b]
+[url]https://github.com/54895y/MatrixStorage[/url]
+[*][b]GitHub Releases[/b]
+[url]https://github.com/54895y/MatrixStorage/releases[/url]
+[*][b]Issue 地址[/b]
+[url]https://github.com/54895y/MatrixStorage/issues[/url]
+[/list]
+
+[size=5][b][color=#3D8BFF]三、Skills 使用方法[/color][/b][/size]
+
+如果你希望用 AI 生成 MatrixStorage 的邮箱、仓库、扩容规则，或同时联动 MatrixLib / MatrixShop 的共享货币配置，可以直接使用公开的 [b]MatrixAgentSkills[/b]。
+
+[list]
+[*][b]Matrix Series Config 文档[/b]
+[url]https://54895y.github.io/docs/matrix-agent-skills/matrix-series-config[/url]
+[*][b]Codex / OpenAI Skills[/b]
+[url]https://github.com/54895y/MatrixAgentSkills/tree/main/matrix-series-config[/url]
+[*][b]Claude / Gemini / Cline / Roo / Continue 通用 Prompt[/b]
+[url]https://raw.githubusercontent.com/54895y/MatrixAgentSkills/main/portable/matrix-series-config.md[/url]
+[*][b]AIChat 知识库入口[/b]
+[url]https://raw.githubusercontent.com/54895y/MatrixAgentSkills/main/aichat/matrix-series-config-kb.md[/url]
+[/list]
+
+[b]推荐用法：[/b]
+
+[list=1]
+[*]把上面的 Skill 或 Prompt 链接发给你的 AI Agent
+[*]告诉它你要生成 MatrixStorage 的邮箱、仓库、扩容或实体仓库配置
+[*]如果涉及货币结算，可以直接让 Agent 同时规划 MatrixLib / MatrixShop / MatrixStorage 三端同步货币配置
+[/list]
+
+[size=5][b][color=#3D8BFF]四、更新日志[/color][/b][/size]
+
+[b]当前代码基线重点：[/b]
+
+[list]
+[*]当前发布版本已升级到 1.0.1
+[*]共享货币定义已统一来自 MatrixLib
+[*]新增通过 MatrixLib 共享 API 注册的 bStats 遥测
+[*]MatrixLib / MatrixShop / MatrixStorage 三端会同步 Economy/currency.yml
+[*]仓库与邮箱支持多条件、多价格、多货币解锁格子
+[*]玩家总览页可直接执行容量扩容
+[*]支持玩家邮箱、个人仓库、待收区与实体仓库总览
+[*]支持 MatrixShop 外部仓库桥接，当前提供 store / openWarehouse / pendingCount 能力
+[*]已接入 CraftEngine、ItemsAdder、Nexo 的自定义方块与家具仓库
+[*]支持 sqlite / mysql / redis / yaml 四后端
+[/list]
+
+[size=5][b][color=#3D8BFF]五、bStats 图表[/color][/b][/size]
+
+[list]
+[*]Plugin ID：30559
+[*]storage_backend：当前仓储状态后端
+[*]matrixshop_bridge：MatrixShop 桥接是否就绪
+[*]warehouse_definition_count：仓库定义数量
+[*]mailbox_count：邮箱消息数量
+[*]block_warehouse_count：实体仓库数量
+[*]warehouse_definition_sources：仓库定义来源分布
+[/list]
+
+[b]预留图表位：[/b]
+
+[list]
+[*]unlock_rule_count
+[*]placement_mode_distribution
+[*]pending_delivery_target
+[/list]
+
+[size=5][b][color=#3D8BFF]六、GitHub Issue 提交问题[/color][/b][/size]
+
+项目地址：
+[url]https://github.com/54895y/MatrixStorage[/url]
+
+Issue 地址：
+[url]https://github.com/54895y/MatrixStorage/issues[/url]
+
+如果你在使用过程中遇到以下问题，欢迎直接提交 Issue：
+
+[list]
+[*]邮箱收发异常
+[*]仓库内容异常或丢失
+[*]扩容规则配置问题
+[*]实体仓库交互异常
+[*]MatrixShop 桥接问题
+[*]自定义方块插件兼容问题
+[*]新功能建议
+[/list]
+
+[b]提交 Issue 时建议附带：[/b]
+
+[list]
+[*]服务端核心与版本
+[*]MatrixStorage 版本
+[*]MatrixLib 版本
+[*]是否安装 MatrixShop / CraftEngine / ItemsAdder / Nexo
+[*]控制台报错日志
+[*]相关配置文件片段
+[*]复现步骤
+[/list]
+
+[hr]
+[center][color=#999999]如果你正在找一个能统一邮箱、仓库、待收区和实体仓库体验的储存库插件，可以试试 MatrixStorage。[/color][/center]
+[right][size=2][color=red]VibeCoding 声明：本插件在开发过程中使用了 AI / Vibe Coding 作为辅助工具，但实际功能收敛、配置结构、兼容性边界与发布内容仍以仓库代码、文档和实机测试结果为准；如发现问题，请优先通过 GitHub Issues 提交反馈。[/color][/size][/right]
