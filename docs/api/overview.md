@@ -1,17 +1,18 @@
 Module MatrixStorage API
 
-MatrixStorage 当前没有单独拆分稳定 `api/` 包，开发者文档应优先参考平台入口、模型、服务和 UI 分层。
+MatrixStorage 当前稳定公开层：
 
-Recommended reference areas:
+- `com.y54895.matrixstorage.api`
+- `com.y54895.matrixstorage.api.model`
 
-- `MatrixStorage`
-- `MatrixStoragePlatform`
-- `bridge/`
-- `integration/`
-- `model/`
-- `service/`
-- `storage/`
-- `ui/`
+Recommended entry points:
+
+- `MatrixStorageApi`
+- `MatrixStorageStatusSnapshot`
+- `MatrixStorageDefinitionSnapshot`
+- `MatrixStorageMailboxMessageSnapshot`
+- `MatrixStorageProfileSnapshot`
+- `MatrixStorageBlockWarehouseSnapshot`
 
 Code tree:
 
@@ -19,6 +20,7 @@ Code tree:
 src/main/kotlin/com/y54895/matrixstorage/
 ├─ MatrixStorage.kt
 ├─ MatrixStoragePlatform.kt
+├─ api/
 ├─ bridge/
 ├─ command/
 ├─ integration/

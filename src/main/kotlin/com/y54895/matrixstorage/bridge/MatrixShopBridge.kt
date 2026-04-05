@@ -41,13 +41,19 @@ object MatrixShopBridge {
             return
         }
         val plugin = Bukkit.getPluginManager().getPlugin("MatrixShop") ?: return
-        val providerInterface = runCatching {
-            plugin.javaClass.classLoader.loadClass("com.y54895.matrixshop.core.warehouse.CommerceWarehouseProvider")
-        }.getOrNull() ?: return
+        val providerInterfaces = listOf(
+            "com.y54895.matrixshop.api.warehouse.CommerceWarehouseProvider",
+            "com.y54895.matrixshop.core.warehouse.CommerceWarehouseProvider"
+        ).mapNotNull { className ->
+            runCatching { plugin.javaClass.classLoader.loadClass(className) }.getOrNull()
+        }.distinctBy(Class<*>::getName)
+        if (providerInterfaces.isEmpty()) {
+            return
+        }
 
         val proxy = Proxy.newProxyInstance(
-            providerInterface.classLoader,
-            arrayOf(providerInterface)
+            providerInterfaces.first().classLoader,
+            providerInterfaces.toTypedArray()
         ) { _, method, args ->
             when (method.name) {
                 "getProviderId" -> "matrixstorage"
@@ -70,13 +76,15 @@ object MatrixShopBridge {
             }
         }
 
-        @Suppress("UNCHECKED_CAST")
-        Bukkit.getServicesManager().register(
-            providerInterface as Class<Any>,
-            proxy,
-            com.y54895.matrixstorage.MatrixStoragePlatform.plugin(),
-            ServicePriority.Normal
-        )
+        providerInterfaces.forEach { providerInterface ->
+            @Suppress("UNCHECKED_CAST")
+            Bukkit.getServicesManager().register(
+                providerInterface as Class<Any>,
+                proxy,
+                com.y54895.matrixstorage.MatrixStoragePlatform.plugin(),
+                ServicePriority.Normal
+            )
+        }
         registered = true
     }
 
