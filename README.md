@@ -4,12 +4,12 @@
 
 | 文档 | Release Notes | Releases | 依赖 |
 | --- | --- | --- | --- |
-| [Docs](https://54895y.github.io/docs/matrixstorage) | [1.0.1](https://54895y.github.io/docs/matrixstorage/release-notes-1-0-1) | [GitHub Releases](https://github.com/54895y/MatrixStorage/releases) | [MatrixLib 1.3.0](https://github.com/54895y/MatrixLib) |
+| [Docs](https://54895y.github.io/docs/matrixstorage) | [1.0.2](https://54895y.github.io/docs/matrixstorage/release-notes-1-0-2) | [GitHub Releases](https://github.com/54895y/MatrixStorage/releases) | [MatrixLib 1.4.0](https://github.com/54895y/MatrixLib) |
 
 ## 当前发布
 
-- 当前版本：`1.0.1`
-- 必需前置：`MatrixLib 1.3.0`
+- 当前版本：`1.0.2`
+- 必需前置：`MatrixLib 1.4.0`
 - 后端支持：`sqlite / mysql / redis / yaml`
 - 可选集成：`MatrixShop / Vault / CraftEngine / ItemsAdder / Nexo`
 
@@ -46,9 +46,17 @@
 | `placement_mode_distribution` | 统计 terminal / location 模式分布 |
 | `pending_delivery_target` | 统计待收区 / 邮箱投递分布 |
 
+## 自动更新
+
+MatrixStorage 当前接入 `MatrixLib` 的共享更新器。
+
+- 检查：`/matrixlib update check MatrixStorage`
+- 审批下载：`/matrixlib update approve MatrixStorage`
+- 更新包下载到 `plugins/update/`
+
 ## 文档入口
 
 - [概览](https://54895y.github.io/docs/matrixstorage)
-- [1.0.1 发布说明](https://54895y.github.io/docs/matrixstorage/release-notes-1-0-1)
+- [1.0.2 发布说明](https://54895y.github.io/docs/matrixstorage/release-notes-1-0-2)
 - [bStats 与遥测](https://54895y.github.io/docs/matrixstorage/bstats-and-telemetry)
 - [Matrix 插件总文档入口](https://54895y.github.io/docs/plugins)

@@ -2,6 +2,7 @@ package com.y54895.matrixstorage
 
 import com.y54895.matrixlib.api.console.MatrixConsoleFact
 import com.y54895.matrixlib.api.console.MatrixConsoleVisuals
+import com.y54895.matrixlib.api.update.MatrixPluginUpdates
 import com.y54895.matrixstorage.bridge.MatrixShopBridge
 import com.y54895.matrixstorage.command.MatrixStorageCommands
 import com.y54895.matrixstorage.integration.ExternalPlacementSupport
@@ -42,6 +43,14 @@ object MatrixStorage : Plugin() {
             WarehouseService.reload()
             ExternalPlacementSupport.reload()
             MatrixShopBridge.reload()
+            MatrixPluginUpdates.register(
+                plugin = MatrixStoragePlatform.plugin(),
+                displayName = "MatrixStorage",
+                repoOwner = "54895y",
+                repoName = "MatrixStorage",
+                assetNamePattern = "MatrixStorage-.*-all\\.jar",
+                commandHint = "/matrixstorage"
+            )
             runCatching { BStatsMetrics.initialize() }
                 .onFailure {
                     warning("Failed to initialize bStats metrics: ${it.message ?: it.javaClass.simpleName}")

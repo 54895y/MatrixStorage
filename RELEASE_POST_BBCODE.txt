@@ -1,6 +1,6 @@
 [center][size=6][b]MatrixStorage[/b][/size][/center]
 [center][size=4]Matrix 系列统一仓储插件 / 储存库插件[/size][/center]
-[center][size=3]当前发布版本：1.0.1[/size][/center]
+[center][size=3]当前发布版本：1.0.2[/size][/center]
 
 [hr]
 
@@ -61,9 +61,10 @@ MatrixStorage 是 Matrix 系列的统一仓储插件，围绕玩家邮箱、个�
 当前代码基线重点如下：
 
 [list]
-[*]当前发布版本已升级到 1.0.1
+[*]当前发布版本已升级到 1.0.2
 [*]共享货币定义已统一来自 MatrixLib
 [*]新增通过 MatrixLib 共享 API 注册的 bStats 遥测
+[*]新增通过 MatrixLib 共享更新器参与 GitHub Releases 更新检查与审批下载
 [*]MatrixLib / MatrixShop / MatrixStorage 三端会同步 Economy/currency.yml
 [*]仓库与邮箱支持多条件、多价格、多货币解锁格子
 [*]玩家总览页可直接执行容量扩容
