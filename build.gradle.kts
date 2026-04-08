@@ -32,7 +32,7 @@ taboolib {
         }
     }
     version {
-        taboolib = "6.2.4-99fb800"
+        taboolib = "6.3.0-0e96352"
         coroutines = null
     }
 }
@@ -63,6 +63,7 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.processResources {
+    inputs.property("version", project.version)
     filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
         expand("version" to project.version)
     }
