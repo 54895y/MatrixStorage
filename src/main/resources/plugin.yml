@@ -1,6 +1,6 @@
 name: MatrixStorage
 main: com.y54895.matrixstorage.taboolib.platform.BukkitPlugin
-version: 1.0.0
+version: ${version}
 authors:
   - '54895y'
 depend:
